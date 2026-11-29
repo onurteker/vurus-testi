@@ -24,3 +24,8 @@ Davul ornekleri (sayfa calisirken indirilir):
   Sonic Pi samples (CC0), https://github.com/smpldsnds/sonic-pi-samples
 
 Bu dosyalar disindaki her sey icin LICENSE dosyasi gecerlidir.
+
+Davulcu (claude.html) davul sesleri (cl/*.m4a), CC0 (kamu mali):
+  Sonic Pi samples, https://github.com/smpldsnds/sonic-pi-samples (drum_*, bd_boom, elec_snare)
+  Degisiklik: katmanlandi (sentez alt bas, elektro trampet, gurultu patlamasi), kisa oda yankisi ve hafif doyum eklendi,
+  dort siddet katmani olarak yeniden duzenlendi; mono AAC olarak kodlandi.
