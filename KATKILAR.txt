@@ -29,3 +29,7 @@ Davulcu (claude.html) davul sesleri (cl/*.m4a), CC0 (kamu mali):
   Sonic Pi samples, https://github.com/smpldsnds/sonic-pi-samples (drum_*, bd_boom, elec_snare)
   Degisiklik: katmanlandi (sentez alt bas, elektro trampet, gurultu patlamasi), kisa oda yankisi ve hafif doyum eklendi,
   dort siddet katmani olarak yeniden duzenlendi; mono AAC olarak kodlandi.
+
+Raunt (claude2.html) muzigi ve davul sesleri (c2/*.m4a):
+  Tamami Claude tarafindan kodla sentezlendi (808 tarzi bas, can melodisi, ped, davul seti); disaridan ornek kullanilmadi.
+  Bu dosyalar icin LICENSE dosyasi gecerlidir.
