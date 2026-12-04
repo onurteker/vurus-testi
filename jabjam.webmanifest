@@ -1,0 +1,17 @@
+{
+  "name": "JabJam",
+  "short_name": "JabJam",
+  "description": "Yumruklarınla şarkıyı çal.",
+  "lang": "tr",
+  "start_url": "jabjam.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFD60A",
+  "theme_color": "#111111",
+  "icons": [
+    {"src": "jj/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "jj/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "jj/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

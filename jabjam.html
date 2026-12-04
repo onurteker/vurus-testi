@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>JabJam</title>
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="jabjam.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JabJam">
+<link rel="apple-touch-icon" href="jj/apple-180.png">
+<link rel="icon" href="jj/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700&display=swap">
+<style>
+:root{--sari:#FFD60A;--kara:#111;--kirmizi:#D90429;--dim:#111}
+*{box-sizing:border-box}html,body{margin:0;background:var(--sari);color:var(--kara);font:500 16px/1.45 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+.an{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400}.kirmizi{color:var(--kirmizi)}
+.scr{display:none;min-height:100dvh;max-width:560px;margin:0 auto;flex-direction:column}.scr.on{display:flex}
+.bant{flex:none;background:var(--kara);color:#fff;text-align:center;font-weight:700;font-size:12px;letter-spacing:2.4px;padding:calc(12px + env(safe-area-inset-top)) 12px 12px}
+.ic{flex:1;display:flex;flex-direction:column;gap:14px;padding:20px 24px calc(20px + env(safe-area-inset-bottom))}
+.logo{margin:0;font-size:min(38vw,16.5dvh,216px);line-height:.86;letter-spacing:-1px}
+@media(max-height:620px){.ic{gap:8px;padding-top:12px}.bilet{padding:8px 12px}}
+.cizgi{height:6px;background:var(--kara);flex:none}
+.uclu{display:flex;justify-content:space-between;font-size:20px;letter-spacing:.5px}
+.bilet{background:#fff;border:3px solid var(--kara);padding:14px 16px}.bilet ol{margin:6px 0 0;padding-left:20px}
+.etiket{font-weight:700;font-size:12px;letter-spacing:2px}.b22{font-size:22px;line-height:1.2}
+.bos{flex:1}p{margin:0}
+button{font:inherit;color:var(--kara);border-radius:0;touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:3px solid var(--kirmizi);outline-offset:3px}button:disabled{opacity:.5}
+.cal{display:block;width:100%;min-height:68px;border:0;background:var(--kara);color:var(--sari);font-size:30px;letter-spacing:3px}
+.cer{flex:1;min-height:52px;border:3px solid var(--kara);background:transparent;font-size:18px;letter-spacing:1px;padding:4px 6px}
+.cal:active,.cer:active{transform:translateY(2px)}
+.iki{display:flex;gap:10px}.not,.kucuk{font-size:12px}.not{text-align:center}a{color:var(--kara)}
+#msg{color:var(--kirmizi);font-weight:700}#msg:empty{display:none}#msg:not(:empty){background:#fff;border:3px solid var(--kara);padding:8px 12px}
+#play{padding:0;max-width:none}#cv{position:fixed;inset:0;width:100vw;height:100dvh;display:block;background:#000}
+#alt{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;padding:0 14px}
+#alt button{min-height:60px;font-size:20px;letter-spacing:1px}#cik,#tan{background:var(--kara);color:#fff;border:3px solid #fff;padding:0 14px}#tan{color:var(--sari);border-color:var(--sari)}
+#alt .cal{flex:1;width:auto;background:var(--sari);color:var(--kara);font-size:24px}
+#rSkor{font-size:96px;text-align:center;line-height:1}#rAlt{text-align:center;font-weight:700}
+#klip{display:none;width:100%;max-height:52dvh;background:#000;border:3px solid var(--kara)}
+#out{display:none;width:100%;min-height:110px;background:#fff;color:var(--kara);border:3px solid var(--kara);border-radius:0;font:11px ui-monospace,monospace}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--kara);color:#fff;border:3px solid #fff;padding:8px 14px;display:none;max-width:90vw;text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<div class="scr on" id="home">
+  <div class="bant">İLK RAUNT · YUMRUKLA ÇAL</div>
+  <div class="ic">
+    <h1 class="an logo">JAB<br><span class="kirmizi">JAM</span></h1>
+    <div class="cizgi"></div>
+    <div class="an uclu"><span>15 SANİYE</span><span aria-hidden="true">★</span><span>26 YUMRUK</span><span aria-hidden="true">★</span><span>1 ŞARKI</span></div>
+    <div class="bilet"><div class="etiket kirmizi">BU AKŞAM RİNGDE</div><div class="an" style="font-size:34px;line-height:1.1">JINGLE BELLS</div><div>120 tempo · direkt ve kroşe</div></div>
+    <div class="bos"></div>
+    <p id="msg" role="status"></p>
+    <button id="go" class="cal an">ÇAL</button>
+    <div class="iki"><button id="tan0" class="cer an">TANITMA</button><button id="nas" class="cer an">NASIL OYNANIR</button></div>
+    <p class="not">Görüntü telefonunda işlenir, hiçbir yere gönderilmez. · v0.3.0</p>
+  </div>
+</div>
+<div class="scr" id="nasil">
+  <div class="bant">NASIL OYNANIR</div>
+  <div class="ic">
+    <div class="bilet"><b>Yumruklarınla Jingle Bells çal.</b> Telefon seni ön kamerayla izler. Ekranda gelen yumruğu tam zamanında atarsan şarkının o notası çalar; kaçırırsan o nota susar. Sonunda müzikli videon hazır olur.</div>
+    <div class="bilet"><div class="an b22">KURULUM</div><ol><li>Telefonu göğüs hizasında, dik ve sabit bir yere koy.</li><li>İki metre geri çekil: belinden yukarısı ve iki kolun görünsün.</li><li>Sesi aç. İlk açılışta yaklaşık 20 MB iner; Wi-Fi ile aç.</li><li>İlk seferde <b>Tanıtma</b>'ya bas: dört yumruğu beşer kez atarsın, uygulama senin yumruklarını öğrenir (bir dakika).</li></ol></div>
+    <div class="bilet"><div class="an b22">YUMRUKLAR</div>1 sol direkt · 2 sağ direkt · 3 sol kroşe · 4 sağ kroşe.<br>Sarı daire direkt, kırmızı büyük daire kroşe.</div>
+    <div class="bilet" id="kur"><div class="an b22">UYGULAMA GİBİ KUR</div><b>iPhone:</b> Safari'de Paylaş düğmesi, sonra "Ana Ekrana Ekle".<br><b>Android:</b> Chrome menüsü, sonra "Uygulamayı yükle" ya da "Ana ekrana ekle".<br>Ana ekrandan açınca tam ekran çalışır; tanıtmayı orada bir kez yeniden yaparsın.</div>
+    <button id="geri" class="cal an">GERİ</button>
+    <p class="kucuk">Gitar akorları: Ax_Grinder, "Electric Guitar Power Chords" (freesound.org), CC BY 3.0; kısaltıldı ve yeniden kodlandı. Bas gitar: mat_the_glad; davul kaydı: carloseton (freesound.org, CC0). Davul vuruşları: Sonic Pi (CC0). Vücut izleme: MediaPipe (Apache 2.0). Yazı tipleri: Anton, Archivo (SIL OFL).</p>
+    <p class="kucuk"><a href="panel.html">Tüm sürümler · geliştirme paneli</a></p>
+  </div>
+</div>
+<div class="scr" id="play"><canvas id="cv"></canvas><div id="alt"><button id="cik" class="an">ÇIK</button><button id="tan" class="an">TANITMA</button><button id="cal" class="cal an">ŞARKIYI ÇAL</button></div></div>
+<div class="scr" id="res">
+  <div class="bant">SONUÇ · JINGLE BELLS</div>
+  <div class="ic">
+    <div id="rSkor" class="an"></div><p id="rAlt"></p>
+    <video id="klip" controls playsinline></video>
+    <button id="pay" class="cal an" style="display:none">VİDEOYU PAYLAŞ</button>
+    <div class="iki"><button id="yine" class="cer an">TEKRAR</button><button id="ev" class="cer an">ANA EKRAN</button></div>
+    <div class="etiket" style="margin-top:8px">GELİŞTİRME İÇİN</div>
+    <div class="iki"><button id="rap" class="cer an">RAPORU KOPYALA</button><button id="ham" class="cer an">HAM VERİYİ PAYLAŞ</button></div>
+    <textarea id="out" readonly></textarea>
+    <p class="kucuk" id="rNot"></p>
+  </div>
+</div>
+<video id="vid" playsinline muted style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none"></video>
+<div id="toast"></div>
+<script>
+'use strict';
+/* JabJam 0.3.0 (4 Ara 2026). Bu dosyayı build_jabjam.py üretir; elle düzenleme. Motor: rehber.html deneme 0.2.0, değişmedi.
+   Soru: telefonun ön kamerası gölge boksundaki yumrukları, şarkıyı çaldıracak kadar hızlı ve doğru bulabiliyor mu?
+   Ne ve ne zaman atılacağı bilindiği için iş açık uçlu tanıma değil doğrulamadır: beklenen el, beklenen anda hızlı bir hareket yaptı mı.
+   0.2: hız süreye göre ölçülür, eşik ve yumruk türü kişinin kendi tanıtmasından gelir (aşağıda). Tür notayı susturmaz; yalnız ayrıca sayılır ve söylenir. */
+var $ = function (id) { return document.getElementById(id); };
+var VER = 'jabjam-0.3.0', MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0';
+var MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+var SMPU = 'https://raw.githubusercontent.com/smpldsnds/sonic-pi-samples/b39c72bd79024e6eec58c4f55c333ede79b700b6/samples/';
+// shortcut: varsayılan eşikler tek kişinin tek denemesine dayanıyor (4 Ara raporu); daha çok kişiden veri gelince yeniden ayarlanacak
+var BPM = 120, BEAT = 60000 / BPM, GAP = 280, LAG = 90, WIN = 230, PERF = 90, HAZIR = 7000;
+var PEN = 80 /* hızın ölçüldüğü süre, ms */, THR0 = 1.3 /* tanıtmada eşik, m/sn */, THR1 = 1.6 /* tanıtma yokken eşik */, TN = 5 /* tanıtmada tür başına yumruk */, TURBAR = 75 /* tür bu doğruluğun altında sayılmaz, % */, YAKIN = 0.36 /* omuz genişliği / kadraj: üstü çok yakın */;
+var TAN = null; try { TAN = JSON.parse(localStorage.getItem('jabjam_tanitma') || 'null'); if (TAN && TAN.v !== 2) TAN = null; } catch (e) { TAN = null; }
+// Jingle Bells nakaratının ilk yarısı: [vuruş, gam derecesi, yumruk, hece]. Yumruk numaraları: 1 sol direkt, 2 sağ direkt, 3 sol kroşe, 4 sağ kroşe. Eller hep sırayla.
+var CHART = [[0, 3, 1, 'Jin'], [1, 3, 2, 'gle'], [2, 3, 3, 'bells'], [4, 3, 1, 'jin'], [5, 3, 2, 'gle'], [6, 3, 3, 'bells'], [8, 3, 1, 'jin'], [9, 5, 2, 'gle'], [10, 1, 1, 'all'], [11.5, 2, 2, 'the'], [12, 3, 3, 'way'],
+  [16, 4, 2, 'Oh'], [17, 4, 1, 'what'], [18, 4, 2, 'fun'], [19.5, 4, 1, 'it'], [20, 4, 2, 'is'], [21, 3, 1, 'to'], [22, 3, 2, 'ride'], [23, 3, 1, 'in'], [23.5, 3, 2, 'a'], [24, 3, 1, 'one'], [25, 2, 2, 'horse'], [26, 2, 1, 'o'], [27, 3, 2, 'pen'], [28, 2, 3, 'sleigh'], [30, 5, 4, 'hey!']];
+var SON = 32;   // şarkı kaç vuruş sürer
+var YUM = { 1: ['l', 'd', 'DİREKT'], 2: ['r', 'd', 'DİREKT'], 3: ['l', 'h', 'KROŞE'], 4: ['r', 'h', 'KROŞE'] };
+var AK = { 1: 'D2', 2: 'E2', 3: 'Fs2', 4: 'G2', 5: 'A2' }, BASN = { D2: ['D2', 0], E2: ['D2', 2], Fs2: ['G2', -1], G2: ['G2', 0], A2: ['A2', 0] };
+var D = window.D = { faz: 'bos', t0: 0, nota: [], olay: [], iz: [], kare: 0, fps: 0, fpsL: [], govde: null, deneme: 0, klip: null, hata: [], yuk: {}, calinan: 0, ham: [], tanHam: null, sw: 0, ozet: null };
+function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = 'none'; }, 2600); }
+function goster(id) { ['home', 'nasil', 'play', 'res'].forEach(function (s) { $(s).className = 'scr' + (s === id ? ' on' : ''); }); }
+function r1(v) { return Math.round(v * 10) / 10; }
+window.addEventListener('error', function (e) { D.hata.push(String(e.message)); });
+window.addEventListener('unhandledrejection', function (e) { D.hata.push(String(e.reason)); });
+
+/* ---------- ses: gerçek kayıtlar (cal.html ile aynı dosyalar ve aynı çıkış zinciri) ---------- */
+var ac = null, BUF = {}, bus = {}, recDst = null, akor = [];
+function sesKur() {
+  if (ac) { ac.resume(); return; }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  var m = ac.createDynamicsCompressor(), o = ac.createWaveShaper(), c = new Float32Array(4096), i, x, a;
+  m.threshold.value = -4; m.knee.value = 6; m.ratio.value = 12; m.attack.value = 0.003; m.release.value = 0.12;
+  for (i = 0; i < c.length; i++) { x = i / (c.length - 1) * 2 - 1; a = Math.abs(x); c[i] = (x < 0 ? -1 : 1) * (a <= 0.7 ? a : 0.7 + 0.28 * Math.tanh((a - 0.7) / 0.28)); }
+  o.curve = c; m.connect(o); o.connect(ac.destination);
+  try { recDst = ac.createMediaStreamDestination(); o.connect(recDst); } catch (e) {}
+  [['hit', 0.28], ['gtr', 0.6], ['bas', 0.5], ['back', 1]].forEach(function (b) { var g = ac.createGain(); g.gain.value = b[1]; g.connect(m); bus[b[0]] = g; });
+  // iPhone'da sessiz mod web sesini kısar; sessiz bir dosyayı döngüde çalmak sayfayı "medya" yapar
+  try { if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+    var n = 4000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = function (p, t) { for (var j = 0; j < t.length; j++) v.setUint8(p + j, t.charCodeAt(j)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+    for (i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    var s = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); s.loop = true; s.setAttribute('playsinline', ''); s.play().catch(function () {});
+  } } catch (e) {}
+}
+function yukle(ad, url, esik) {   // esik: sesin başladığı yeri bulmak için tepeye oran (kodlayıcının başa eklediği sessizlik notayı geciktirmesin)
+  return fetch(url).then(function (r) { if (!r.ok) throw new Error(ad + ' ' + r.status); return r.arrayBuffer(); })
+    .then(function (ab) { return new Promise(function (res, rej) { var p = ac.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); })
+    .then(function (b) { var d = b.getChannelData(0), m = 0, i, o = 0, kare = 0; for (i = 0; i < d.length; i++) { if (Math.abs(d[i]) > m) m = Math.abs(d[i]); kare += d[i] * d[i]; }
+      while (o < d.length && Math.abs(d[o]) < esik * m) o++; BUF[ad] = { b: b, k: m > 0 ? 0.9 / m : 1, o: Math.max(0, o / b.sampleRate - 0.002), rms: Math.sqrt(kare / d.length) }; });
+}
+function sesleriYukle() {
+  var is = [], N = ['D2', 'E2', 'Fs2', 'G2', 'A2'];
+  N.forEach(function (n) { is.push(yukle(n, 'gtr/' + n + '.m4a', 0.02), yukle(n + 'p', 'gtr/' + n + 'p.m4a', 0.02)); });
+  ['D2', 'G2', 'A2'].forEach(function (n) { is.push(yukle('b' + n, 'bas/' + n + '.m4a', 0.05)); });
+  is.push(yukle('davul', 'dvl/rock120.m4a', 0.05));
+  ['drum_snare_hard', 'drum_heavy_kick', 'drum_cymbal_hard', 'drum_tom_lo_hard', 'drum_cymbal_closed'].forEach(function (n) { is.push(yukle(n, SMPU + n + '.m4a', 0)); });
+  return Promise.all(is);
+}
+function cal(ad, when, g, b, rate) {   // kaydı çal; ses düğümünü döndürür (akoru sonradan susturmak için)
+  var x = BUF[ad]; if (!x) return null; var s = ac.createBufferSource(), v = ac.createGain(); s.buffer = x.b; if (rate) s.playbackRate.value = rate;
+  v.gain.setValueAtTime(g * x.k, when || 0); s.connect(v); v.connect(b); s.start(when || 0, x.o); return v;
+}
+function nota(n, when) {   // şarkının bir notası: gitar akoru sıradaki notaya kadar tınlar, altında bas ve davul
+  var ak = AK[n.d], kro = YUM[n.y][1] === 'h', M = BASN[ak];
+  akor.forEach(function (v) { if (v) { v.gain.cancelScheduledValues(when); v.gain.setTargetAtTime(0, when, 0.015); } });
+  akor = [cal(ak, when, kro ? 0.85 : 0.7, bus.gtr), kro ? cal(ak, when + 0.014, 0.6, bus.gtr, 1.006) : null, cal(ak + 'p', when, kro ? 0.48 : 0.3, bus.gtr)];
+  var bx = BUF['b' + M[0]], bg = (kro ? 0.8 : 0.6) * (bx ? bx.k : 1), bv = cal('b' + M[0], when, kro ? 0.8 : 0.6, bus.bas, 0.992 * Math.pow(2, M[1] / 12));
+  if (bv) { bv.gain.setValueAtTime(bg, when + 0.42); bv.gain.linearRampToValueAtTime(0, when + 0.7); }
+  if (kro) { cal('drum_heavy_kick', when, 1.2, bus.hit); cal('drum_cymbal_hard', when, 0.7, bus.hit); } else cal('drum_snare_hard', when, 0.9, bus.hit);
+  D.calinan++;
+}
+function aT(ms) { return ac.currentTime + (ms - performance.now()) / 1000; }   // sayfa saatindeki bir anın ses saatindeki karşılığı
+
+/* ---------- kamera ve vücut izleme ---------- */
+var vid = $('vid'), pose = null, sonKare = -1, kareT = 0;
+function kameraAc() {
+  return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false })
+    .then(function (st) { vid.srcObject = st; return vid.play(); });
+}
+function modelYukle() {
+  return import(MP + '/vision_bundle.mjs').then(function (mp) {
+    return mp.FilesetResolver.forVisionTasks(MP + '/wasm').then(function (fs) {
+      var kur = function (del) { return mp.PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL, delegate: del }, runningMode: 'VIDEO', numPoses: 1 }); };
+      return kur('GPU').then(function (p) { D.yuk.islemci = 'GPU'; return p; }, function () { D.yuk.islemci = 'CPU'; return kur('CPU'); });
+    });
+  }).then(function (p) { pose = p; });
+}
+/* Ölçüm (0.2, Marte'nin 4 Ara raporuna göre yeniden yazıldı):
+   - Hız süreye göre hesaplanır: bileğin omuza göre konumu şimdi ile PEN ms önce arasında ne kadar değişti. 0.1'de kareden kareye hesaplanıyordu;
+     kamera 60 kare verince titreme büyüdü, sağ elde dinlenme gürültüsü eşiğe çıktı.
+   - Yumruk = bilek dinlenme yerinden UZAKLAŞIRKEN hız eşiği aşar. Geri çekiş (dinlenme yerine dönüş) sayılmaz.
+   - Tür için kameranın gördüğü 2B işaretler (omuz genişliğine oranla): bileğin içe ve yukarı gidişi, kolun görünen boyundaki değişim
+     (kameraya gelen direktte kol kısalır), elin görünen büyüklüğü, derinlik. 0.1'deki "kol açıklığı" direkt ile kroşeyi ayırmadı.
+   - Eşik ve tür kişiye göre tanıtmadan gelir (TAN); tanıtma yoksa varsayılan eşik kullanılır ve tür söylenmez. */
+var EL = { l: { i: [11, 13, 15, 19, 17], sg: -1 }, r: { i: [12, 14, 16, 20, 18], sg: 1 } }, bekleyen = [], isik = { l: -1e9, r: -1e9 };
+['l', 'r'].forEach(function (s) { var e = EL[s]; e.h = []; e.v = 0; e.son = -1e9; e.p = null; e.t = 0; e.rest = null; });
+function uz(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+function esik(el) { return D.faz === 'tanitma' ? THR0 : TAN && TAN.thr && TAN.thr[el] ? TAN.thr[el] : THR1; }
+function izle(res, now) {
+  var w = res && res.worldLandmarks && res.worldLandmarks[0], n = res && res.landmarks && res.landmarks[0]; D.govde = n || null;
+  if (!w || !n) { EL.l.p = EL.r.p = null; return; }
+  var asp = (vid.videoHeight || 4) / (vid.videoWidth || 3), h2 = function (a, b) { return Math.hypot(a.x - b.x, (a.y - b.y) * asp); };
+  var sw = h2(n[11], n[12]) || 0.2; D.sw = sw;
+  if ((D.faz === 'sarki' || D.faz === 'tanitma') && D.ham.length < 4000) {   // ham iskelet izi: kollar ve eller, tamsayı (x, y binde; z yüzde)
+    var satir = [Math.round(now - D.t0)], k; for (k = 11; k <= 20; k++) satir.push(Math.round(n[k].x * 1000), Math.round(n[k].y * 1000), Math.round((n[k].z || 0) * 100)); D.ham.push(satir);
+  }
+  ['l', 'r'].forEach(function (s) {
+    var e = EL[s], S = w[e.i[0]], W = w[e.i[2]], S2 = n[e.i[0]], E2 = n[e.i[1]], W2 = n[e.i[2]], dt = now - e.t;
+    var ham = [W.x - S.x, W.y - S.y, W.z - S.z], a = e.p && dt < 250 ? 1 - Math.exp(-dt / 25) : 1, p = e.p ? ham.map(function (v, k) { return e.p[k] + (v - e.p[k]) * a; }) : ham;
+    var gor = Math.min(S2.visibility == null ? 1 : S2.visibility, W2.visibility == null ? 1 : W2.visibility), b = null, i, v = 0;
+    // 2B işaretler: [içe gidiş, aşağı gidiş, kolun görünen boyu, elin görünen büyüklüğü, derinlik]
+    var f = [e.sg * (W2.x - S2.x) / sw, (W2.y - S2.y) * asp / sw, (h2(W2, E2) + h2(E2, S2)) / sw, h2(n[e.i[3]], n[e.i[4]]) / sw, (W2.z || 0) - (S2.z || 0)];
+    for (i = e.h.length - 1; i >= 0; i--) if (now - e.h[i].t >= PEN) { b = e.h[i]; break; }
+    if (b && now - b.t < 3 * PEN) v = uz(p, b.p) / ((now - b.t) / 1000);
+    // dinlenme yeri: el en az 150 ms kıpırdamadan durduğunda güncellenir (yumruğun ucundaki kısa duraklama dinlenme sayılmasın: sayılınca art arda yumruklarda yer kayıyor, üçüncü yumruk kaçıyordu)
+    if (v >= 0.4) e.sak = now; if (!e.rest) e.rest = p; else if (now - (e.sak || 0) > 150) e.rest = e.rest.map(function (r, k) { return r + (p[k] - r) * 0.1; });
+    if (v < esik(s)) e.hazir = true;   // hız eşiğin altına inince yeni yumruğa hazır; eşik aşılıyken uzaklaşma başladığı ilk karede sayılır
+    if (b && v >= esik(s) && e.hazir && now - e.son >= GAP && gor >= 0.5 && uz(p, e.rest) > uz(b.p, e.rest) + 0.02) {
+      e.son = now; e.hazir = false; var ev = { t: now, el: s, hiz: r1(v), tepe: v, tip: '?', a0: b, uc: null, F: null }; bekleyen.push(ev); yumruk(ev);
+    }
+    e.v = v; e.p = p; e.t = now; e.h.push({ t: now, p: p, f: f }); while (e.h.length && now - e.h[0].t > 600) e.h.shift();
+  });
+  bekleyen = bekleyen.filter(function (ev) {   // olaydan 130 ms sonra: yumruğun en uzak anı bulunur, başlangıca göre işaret farkları çıkarılır
+    var e = EL[ev.el], i, enU = -1; ev.tepe = Math.max(ev.tepe, e.v); if (now - ev.t < 130) return true;
+    for (i = 0; i < e.h.length; i++) if (e.h[i].t >= ev.t - 20) { var u = uz(e.h[i].p, ev.a0.p); if (u > enU) { enU = u; ev.uc = e.h[i]; } }
+    ev.tepe = r1(ev.tepe); ev.F = ev.uc ? ev.uc.f.map(function (x, k) { return Math.round((x - ev.a0.f[k]) * 1000) / 1000; }) : [0, 0, 0, 0, 0];
+    ev.tip = turBul(ev.el, ev.F); delete ev.a0; delete ev.uc; bitti(ev); return false;
+  });
+  if (D.faz === 'sarki' && D.iz.length < 1000) D.iz.push([Math.round(now - D.t0), r1(EL.l.v), r1(EL.r.v)]);
+}
+
+/* ---------- tanıtma: kişinin yumruklarını bir kez öğren ---------- */
+var SIRA = [1, 2, 3, 4], TS = null;
+function ort(L) { return L[0].map(function (_, k) { return L.reduce(function (s, f) { return s + f[k]; }, 0) / L.length; }); }
+function mesafe(F, mu, sg) { return F.reduce(function (s, x, k) { var d = (x - mu[k]) / sg[k]; return s + d * d; }, 0); }
+function turBul(el, F, M) {   // aynı elin iki yumruğu arasında seçer: sol için 1 (direkt) ya da 3 (kroşe), sağ için 2 ya da 4. Tanıtma yoksa '?'
+  M = M || TAN; if (!M || !M.mu) return '?'; var c = el === 'l' ? [1, 3] : [2, 4];
+  return mesafe(F, M.mu[c[0]], M.sg) <= mesafe(F, M.mu[c[1]], M.sg) ? 'd' : 'h';
+}
+function tanitHesap(O, hz) {   // O: {1: [F…], 2: …}; ortak yayılım (sg) bütün örneklerden; doğruluk: her örnek kendi dışındakilerle sınanır
+  var mu = {}, sg, hepsi = [], ok = 0, n = 0;
+  SIRA.forEach(function (y) { mu[y] = ort(O[y]); O[y].forEach(function (f) { hepsi.push(f.map(function (x, k) { return x - mu[y][k]; })); }); });
+  sg = hepsi[0].map(function (_, k) { return Math.max(0.03, Math.sqrt(hepsi.reduce(function (s, f) { return s + f[k] * f[k]; }, 0) / hepsi.length)); });
+  SIRA.forEach(function (y) { O[y].forEach(function (f, i) { var m2 = {}; SIRA.forEach(function (z) { m2[z] = z === y ? ort(O[z].filter(function (_, j) { return j !== i; })) : mu[z]; });
+    n++; if (turBul(YUM[y][0], f, { mu: m2, sg: sg }) === YUM[y][1]) ok++; }); });
+  var thr = {}; ['l', 'r'].forEach(function (s) { var a = hz[s].slice().sort(function (p, q) { return p - q; }); thr[s] = r1(Math.max(1, Math.min(3, 0.55 * a[Math.min(1, a.length - 1)]))); });
+  return { v: 2, at: new Date().toISOString().slice(0, 19), mu: mu, sg: sg.map(function (x) { return Math.round(x * 1000) / 1000; }), acc: Math.round(100 * ok / n), thr: thr, F: O, hiz: hz, sw: Math.round(D.sw * 100) / 100 };
+}
+function tanitBasla() { sesKur(); TS = { i: 0, k: 0, O: { 1: [], 2: [], 3: [], 4: [] }, hz: { l: [], r: [] } }; D.faz = 'tanitma'; D.t0 = performance.now(); D.ham = []; $('alt').style.display = 'none'; }
+function tanitBitir() {
+  TAN = tanitHesap(TS.O, TS.hz); try { localStorage.setItem('jabjam_tanitma', JSON.stringify(TAN)); } catch (e) {}
+  D.tanHam = D.ham; D.ham = []; TS = null; D.faz = 'deneme'; $('alt').style.display = 'flex'; cal('drum_cymbal_hard', 0, 0.8, bus.hit);
+  yazi('TANITMA BİTTİ · %' + TAN.acc, TAN.acc >= TURBAR ? '#FFD60A' : '#fff', 2600);
+}
+
+/* ---------- oyun ---------- */
+var yaziT = 0, yaziM = '', yaziR = '#fff', yaziS = 520, seri = 0, kayit = null;
+function yazi(m, r, s) { yaziM = m; yaziR = r || '#fff'; yaziS = s || 520; yaziT = performance.now(); }
+function turAcik() { return !!(TAN && TAN.acc >= TURBAR); }   // tür ancak tanıtma yeterince ayırdıysa söylenir ve sayılır
+function yumruk(ev) {   // algılama anı: ses hemen çalar (el ve zaman); tür 130 ms sonra bitti() içinde gelir
+  D.olay.push(ev); if (D.olay.length > 400) D.olay.shift(); isik[ev.el] = ev.t;
+  if (D.faz === 'deneme') { D.deneme++; cal(ev.el === 'l' ? 'drum_snare_hard' : 'drum_tom_lo_hard', 0, 1, bus.hit); return; }
+  if (D.faz === 'tanitma') { if (YUM[SIRA[TS.i]][0] !== ev.el) { ev.yok = 1; yazi('DİĞER EL', '#98a2ab'); } else cal('drum_cymbal_closed', 0, 1.6, bus.hit); return; }
+  if (D.faz !== 'sarki') return;
+  var tv = ev.t - LAG, en = null, oteki = false;   // LAG: kameranın ve modelin gecikmesi için pay
+  D.nota.forEach(function (n) { if (n.durum || Math.abs(tv - n.t) > WIN) return; if (YUM[n.y][0] !== ev.el) { oteki = true; return; } if (!en || Math.abs(tv - n.t) < Math.abs(tv - en.t)) en = n; });
+  if (!en) { if (oteki) yazi('DİĞER EL', '#98a2ab'); return; }
+  en.dt = Math.round(tv - en.t); en.durum = Math.abs(en.dt) <= PERF ? 2 : 1; en.ev = ev; ev.nota = en; seri++;
+  nota(en, Math.max(ac.currentTime + 0.005, aT(en.t)));   // erken yumrukta nota tam vuruşa oturur, geç yumrukta hemen çalar
+  yazi(en.durum === 2 ? 'MÜKEMMEL' : 'İYİ', en.durum === 2 ? '#FFD60A' : '#fff');
+}
+function bitti(ev) {   // türü belli olmuş yumruk
+  if (D.faz === 'tanitma' && TS && !ev.yok) {
+    var y = SIRA[TS.i]; TS.O[y].push(ev.F); TS.hz[ev.el].push(ev.tepe);
+    if (++TS.k >= TN) { TS.k = 0; if (++TS.i >= SIRA.length) { tanitBitir(); return; } cal('drum_snare_hard', 0, 0.9, bus.hit); }
+  } else if (D.faz === 'deneme' && turAcik()) yazi((ev.el === 'l' ? 'SOL ' : 'SAĞ ') + (ev.tip === 'd' ? 'DİREKT' : 'KROŞE'), '#f2f4f5', 700);
+  else if (ev.nota && turAcik() && ev.tip !== YUM[ev.nota.y][1]) { ev.nota.turYanlis = 1; yazi(YUM[ev.nota.y][1] === 'd' ? 'DİREKT OLMALIYDI' : 'KROŞE OLMALIYDI', '#98a2ab', 700); }
+}
+function sarkiBasla() {
+  var now = performance.now(), t0a, i; sesKur(); D.faz = 'sayim'; D.t0 = now + HAZIR; D.iz = []; D.olay = []; D.ham = []; D.calinan = 0; seri = 0; D.klip = null; D.fpsL = [];
+  D.nota = CHART.map(function (c) { return { v: c[0], d: c[1], y: c[2], h: c[3], t: D.t0 + c[0] * BEAT, durum: 0 }; });
+  t0a = aT(D.t0);
+  for (i = 1; i <= 4; i++) cal('drum_cymbal_closed', t0a - i * BEAT / 1000, 1.6, bus.hit);   // dört vuruş sayım
+  var L = BUF.davul, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = L.b; s.loop = true; s.loopStart = L.o; s.loopEnd = L.o + 32; g.gain.value = 0.032 / (L.rms || 0.1);
+  s.connect(g); g.connect(bus.back); s.start(t0a, L.o); g.gain.setValueAtTime(g.gain.value, t0a + SON * BEAT / 1000); g.gain.linearRampToValueAtTime(0, t0a + SON * BEAT / 1000 + 0.6); s.stop(t0a + SON * BEAT / 1000 + 0.7);
+  $('alt').style.display = 'none'; setTimeout(kayitBasla, HAZIR - 2200);
+}
+function kayitBasla() {   // paylaşılacak video: ekrandaki görüntü ve oyunun sesi. Desteklenmiyorsa oyun yine çalışır.
+  try {
+    if (D.faz !== 'sayim' || !recDst || !window.MediaRecorder || !cv.captureStream) return;
+    var ms = new MediaStream(cv.captureStream(30).getVideoTracks().concat(recDst.stream.getAudioTracks())), ch = [];
+    var tip = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+    var mr = new MediaRecorder(ms, tip ? { mimeType: tip, videoBitsPerSecond: 3000000 } : {});
+    mr.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+    mr.onstop = function () { if (ch.length) { D.klip = new Blob(ch, { type: (mr.mimeType || tip || 'video/webm').split(';')[0] }); klipGoster(); } };
+    mr.start(1000); kayit = mr;
+  } catch (e) { D.hata.push('kayit: ' + e); }
+}
+function bitir() {
+  D.faz = 'bitti'; try { if (kayit && kayit.state !== 'inactive') kayit.stop(); } catch (e) {} kayit = null;
+  var N = D.nota, muk = N.filter(function (n) { return n.durum === 2; }).length, iyi = N.filter(function (n) { return n.durum === 1; }).length, f = D.fpsL.slice().sort(function (a, b) { return a - b; });
+  var turD = N.filter(function (n) { return n.durum > 0 && !n.turYanlis; }).length, tan = TAN ? { acc: TAN.acc, thr: TAN.thr, mu: TAN.mu, sg: TAN.sg, F: TAN.F, hiz: TAN.hiz, sw: TAN.sw, at: TAN.at } : null;
+  D.ozet = { v: VER, at: new Date().toISOString().slice(0, 19), ua: navigator.userAgent, nota: N.length, mukemmel: muk, iyi: iyi, kacti: N.length - muk - iyi, turAcik: turAcik() ? 1 : 0, turDogru: turAcik() ? turD : null,
+    fps: f.length ? [f[0], f[Math.floor(f.length / 2)], f[f.length - 1]] : [], esik: [esik('l'), esik('r')], pay: LAG, pencere: PEN, omuz: Math.round((D.sw || 0) * 100) / 100, islemci: D.yuk.islemci, model_ms: D.yuk.model, ses_ms: D.yuk.ses,
+    video: [vid.videoWidth, vid.videoHeight], cikis_ms: Math.round(((ac.outputLatency || 0) + (ac.baseLatency || 0)) * 1000), hata: D.hata.slice(-5), tanitma: tan,
+    notalar: N.map(function (n) { return [n.v, n.y, n.durum, n.dt == null ? null : n.dt, n.ev ? n.ev.tip : '-', n.ev ? n.ev.tepe : 0, n.ev ? n.ev.F : 0]; }),
+    olaylar: D.olay.map(function (e) { return [Math.round(e.t - D.t0), e.el, e.tip, e.tepe, e.F]; }), iz: D.iz };
+  try { var L = JSON.parse(localStorage.getItem('vurus_rehber_log') || '[]'); L.push(D.ozet); while (L.length > 3) L.shift(); localStorage.setItem('vurus_rehber_log', JSON.stringify(L)); } catch (e) {}
+  $('rSkor').textContent = (muk + iyi) + ' / ' + N.length;
+  $('rAlt').textContent = 'nota çaldın · ' + muk + ' mükemmel · ' + iyi + ' iyi · ' + (N.length - muk - iyi) + ' kaçtı' + (turAcik() ? ' · yumruk türü ' + turD + ' / ' + (muk + iyi) + ' doğru' : '');
+  $('rNot').textContent = 'Kamera hızı: saniyede ' + (D.ozet.fps[1] || '?') + ' kare. ' + (TAN ? 'Tanıtma doğruluğu %' + TAN.acc + '.' : 'Tanıtma yapılmadı; yumruk türü sayılmadı.') + ' "Raporu kopyala" özeti, "Ham veriyi paylaş" bütün iskelet izini dosya olarak verir.';
+  $('out').style.display = 'none'; klipGoster(); goster('res');
+}
+function klipGoster() { var k = $('klip'), b = D.klip; k.style.display = b ? 'block' : 'none'; $('pay').style.display = b ? 'block' : 'none'; if (b && D.faz === 'bitti') k.src = URL.createObjectURL(b); }
+
+/* ---------- çizim: aynalı kamera görüntüsü, iki şerit, gelen yumruklar ---------- */
+var cv = $('cv'), cx = cv.getContext('2d'), W = 540, H = 960;
+function boyut() { W = 540; H = Math.round(540 * Math.max(1, innerHeight / Math.max(1, innerWidth))); H = Math.min(H, 1280); cv.width = W; cv.height = H; }
+window.addEventListener('resize', boyut); boyut();
+function daire(x, y, r) { cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); }
+function ciz(now) {
+  var vw = vid.videoWidth, vh = vid.videoHeight, s, dw = W, dh = H, dx = 0, dy = 0, hy = H * 0.76, R = W * 0.12, X = { l: W * 0.2, r: W * 0.8 };
+  cx.fillStyle = '#111'; cx.fillRect(0, 0, W, H);
+  if (vw && vh) { s = Math.max(W / vw, H / vh); dw = vw * s; dh = vh * s; dx = (W - dw) / 2; dy = (H - dh) / 2; cx.save(); cx.translate(W, 0); cx.scale(-1, 1); cx.drawImage(vid, dx, dy, dw, dh); cx.restore(); }
+  cx.fillStyle = 'rgba(11,13,16,.38)'; cx.fillRect(0, 0, W, H);
+  if (D.govde) [15, 16].forEach(function (i, k) {   // bilekler: yumruk algılanınca parlar
+    var p = D.govde[i], el = k ? 'r' : 'l', a = Math.max(0, 1 - (now - isik[el]) / 300); if (!p) return;
+    cx.fillStyle = a ? 'rgba(255,214,10,' + (0.5 + 0.5 * a) + ')' : 'rgba(255,255,255,.55)'; daire(W - (dx + p.x * dw), dy + p.y * dh, 10 + 22 * a); cx.fill(); });
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  var yakin = D.govde && D.sw > YAKIN, ust = function (b, k1, k2) { cx.fillStyle = '#f2f4f5'; cx.font = '800 30px Archivo,system-ui,sans-serif'; cx.fillText(b, W / 2, H * 0.08); cx.font = '500 20px Archivo,system-ui,sans-serif'; cx.fillStyle = '#c8ced4'; cx.fillText(k1, W / 2, H * 0.08 + 38); if (k2) cx.fillText(k2, W / 2, H * 0.08 + 66); };
+  if (D.faz === 'deneme') {
+    ust(!D.govde ? 'Kadraja gir' : yakin ? 'Biraz geri çekil' : 'Birkaç yumruk at', !D.govde ? 'Belinden yukarısı ve iki kolun görünsün' : yakin ? 'Çok yakınsın: kolların kadrajdan taşıyor' : 'Her yumrukta bir davul duymalısın · ' + D.deneme + ' yumruk',
+      (TAN ? 'Tanıtma: tür doğruluğu %' + TAN.acc + (turAcik() ? '' : ' (düşük, tür sayılmaz)') : 'Tanıtma yapılmadı: önce "Tanıtma"ya bas') + ' · ' + D.fps + ' kare/sn');
+  } else if (D.faz === 'tanitma') {
+    var y = SIRA[TS.i]; ust(yakin ? 'Biraz geri çekil' : 'Tanıtma ' + (TS.i + 1) + ' / ' + SIRA.length, 'Beş kez at: önce yavaş, sonra hızlı', 'Her yumruktan sonra gardına dön');
+    cx.fillStyle = YUM[y][1] === 'h' ? '#D90429' : '#FFD60A'; daire(W / 2, H * 0.36, W * 0.17); cx.fill();
+    cx.fillStyle = YUM[y][1] === 'h' ? '#fff' : '#111'; cx.font = '' + Math.round(W * 0.2) + 'px Anton,Impact,sans-serif'; cx.fillText(String(y), W / 2, H * 0.36);
+    cx.fillStyle = '#f2f4f5'; cx.font = '40px Anton,Impact,sans-serif'; cx.fillText((YUM[y][0] === 'l' ? 'SOL ' : 'SAĞ ') + YUM[y][2], W / 2, H * 0.36 + W * 0.17 + 36);
+    cx.font = '800 34px Archivo,system-ui,sans-serif'; cx.fillText('●●●●●'.slice(0, TS.k) + '○○○○○'.slice(0, TN - TS.k), W / 2, H * 0.36 + W * 0.17 + 84);
+  } else if (D.faz === 'sayim' || D.faz === 'sarki') {
+    ['l', 'r'].forEach(function (e) { cx.strokeStyle = 'rgba(255,255,255,.75)'; cx.lineWidth = 5; daire(X[e], hy, R); cx.stroke(); });
+    D.nota.forEach(function (n) {
+      var kalan = n.t - now, y = hy - kalan / 1600 * (hy + R), el = YUM[n.y][0], kro = YUM[n.y][1] === 'h';
+      if (kalan > 1600 || kalan < -400 || (n.durum > 0 && now - n.ev.t > 220)) return;
+      var ty = Math.min(y, hy + (n.durum > 0 ? 0 : R * 0.4));
+      cx.globalAlpha = n.durum < 0 ? 0.25 : 1; cx.fillStyle = n.durum > 0 ? '#fff' : kro ? '#D90429' : '#FFD60A'; daire(X[el], ty, R * (kro ? 1 : 0.86)); cx.fill(); cx.lineWidth = 6; cx.strokeStyle = '#111'; cx.stroke();
+      cx.fillStyle = kro && n.durum <= 0 ? '#fff' : '#111'; cx.font = '' + Math.round(R * 0.95) + 'px Anton,Impact,sans-serif'; cx.fillText(String(n.y), X[el], ty - R * 0.12);
+      cx.font = '700 ' + Math.round(R * 0.3) + 'px Archivo,system-ui,sans-serif'; cx.fillText(n.h, X[el], ty + R * 0.52); cx.globalAlpha = 1;
+    });
+    cx.fillStyle = '#f2f4f5'; cx.font = '700 22px Archivo,system-ui,sans-serif'; cx.fillText('SOL', X.l, hy + R + 28); cx.fillText('SAĞ', X.r, hy + R + 28);
+    if (D.faz === 'sayim') { cx.font = '150px Anton,Impact,sans-serif'; cx.fillText(String(Math.max(1, Math.ceil((D.t0 - now) / 1000))), W / 2, H * 0.3); cx.font = '700 26px Archivo,system-ui,sans-serif'; cx.fillText(yakin ? 'Biraz geri çekil' : 'Yerine geç', W / 2, H * 0.3 + 100); }
+    else { var cal2 = D.nota.filter(function (n) { return n.durum > 0; }).length; cx.font = '800 26px Archivo,system-ui,sans-serif'; cx.fillText(cal2 + ' / ' + D.nota.length, W / 2, 44);
+      cx.fillStyle = 'rgba(255,255,255,.25)'; cx.fillRect(0, 0, W, 8); cx.fillStyle = '#FFD60A'; cx.fillRect(0, 0, W * Math.min(1, (now - D.t0) / (SON * BEAT)), 8); }
+    cx.textAlign = 'left'; cx.font = '34px Anton,Impact,sans-serif'; cx.fillStyle = '#FFD60A'; cx.fillText('JAB', 14, H - 26); cx.fillStyle = '#fff'; cx.fillText('JAM', 14 + cx.measureText('JAB').width, H - 26);
+    cx.fillStyle = 'rgba(255,255,255,.6)'; cx.font = '700 18px Archivo,system-ui,sans-serif'; cx.textAlign = 'right'; cx.fillText('1·2 direkt  3·4 kroşe', W - 14, H - 18); cx.textAlign = 'center';
+  }
+  if (now - yaziT < yaziS) { cx.globalAlpha = Math.min(1, 2 * (1 - (now - yaziT) / yaziS)); cx.fillStyle = yaziR; cx.font = '' + (yaziM.length > 12 ? 38 : 54) + 'px Anton,Impact,sans-serif'; cx.fillText(yaziM, W / 2, H * 0.22); cx.globalAlpha = 1; }
+}
+function kare() {
+  requestAnimationFrame(kare); var now = performance.now(), res = null;
+  if (D.faz === 'bos' || D.faz === 'bitti') return;
+  if (vid.readyState >= 2 && vid.currentTime !== sonKare) {
+    sonKare = vid.currentTime;
+    try { res = window.SAHTE ? window.SAHTE(now) : pose ? pose.detectForVideo(vid, now) : null; } catch (e) { if (D.hata.length < 20) D.hata.push('poz: ' + e); }
+    izle(res, now); D.kare++;
+    if (now - kareT >= 1000) { D.fps = Math.round(D.kare * 1000 / (now - kareT)); if (D.faz === 'sarki') D.fpsL.push(D.fps); D.kare = 0; kareT = now; }
+  }
+  if (D.faz === 'sayim' && now >= D.t0) D.faz = 'sarki';
+  if (D.faz === 'sarki') { D.nota.forEach(function (n) { if (!n.durum && now - LAG > n.t + WIN) { n.durum = -1; seri = 0; yazi('KAÇTI', '#D90429'); } }); if (now > D.t0 + SON * BEAT + 700) { bitir(); return; } }
+  ciz(now);
+}
+
+/* ---------- akış ---------- */
+function baslat(sonra) {
+  var t = performance.now(), b = $('go'); if (b.disabled) return; b.disabled = true; $('msg').style.color = 'var(--dim)'; $('msg').textContent = 'Kamera açılıyor…'; sesKur();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('msg').style.color = ''; $('msg').textContent = 'Bu tarayıcı kamerayı açamıyor. Safari ya da Chrome ile, https adresinden aç.'; b.disabled = false; return; }
+  (vid.srcObject ? vid.play() : kameraAc()).then(function () { $('msg').textContent = 'Sesler iniyor…'; return BUF.davul ? null : sesleriYukle(); })
+    .then(function () { D.yuk.ses = Math.round(performance.now() - t); t = performance.now(); $('msg').textContent = 'Vücut izleme iniyor (yaklaşık 20 MB, ilk seferde bir dakika sürebilir)…'; return window.SAHTE || pose ? null : modelYukle(); })
+    .then(function () { D.yuk.model = Math.round(performance.now() - t); try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
+      D.faz = 'deneme'; D.deneme = 0; kareT = performance.now(); D.kare = 0; $('alt').style.display = 'flex'; goster('play'); boyut(); $('msg').textContent = ''; b.disabled = false; if (sonra) sonra(); })
+    .catch(function (e) { D.hata.push(String(e)); b.disabled = false; $('msg').style.color = ''; $('msg').textContent = /Permission|NotAllowed|denied/i.test(String(e)) ? 'Kamera izni verilmedi. Sayfayı yenileyip izin ver.' : 'Açılamadı: ' + String(e && e.message || e).slice(0, 140); });
+}
+$('go').addEventListener('click', function () { baslat(); });
+$('tan0').addEventListener('click', function () { baslat(tanitBasla); });
+$('nas').addEventListener('click', function () { goster('nasil'); });
+$('geri').addEventListener('click', function () { goster('home'); });
+$('ev').addEventListener('click', function () { D.faz = 'bos'; goster('home'); });
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) $('kur').style.display = 'none';   // zaten kurulu
+$('cal').addEventListener('click', sarkiBasla);
+$('tan').addEventListener('click', tanitBasla);
+$('cik').addEventListener('click', function () { D.faz = 'bos'; goster('home'); });
+$('yine').addEventListener('click', function () { D.faz = 'deneme'; D.deneme = 0; $('alt').style.display = 'flex'; goster('play'); });
+function dosyaVer(b, ad) {
+  var f = new File([b], ad, { type: b.type });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () {});
+  else { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = ad; a.click(); toast('Dosya indirildi.'); }
+}
+$('pay').addEventListener('click', function () { if (D.klip) dosyaVer(D.klip, 'jabjam-jingle-bells.' + (/mp4/.test(D.klip.type) ? 'mp4' : 'webm')); });
+$('ham').addEventListener('click', function () {   // bütün veri tek dosyada: özet, şarkının ve tanıtmanın ham iskelet izi. Sütunlar: ms, sonra 11-20 numaralı noktaların x, y (binde) ve z (yüzde)
+  dosyaVer(new Blob([JSON.stringify({ ozet: D.ozet, sarkiHam: D.ham, tanitmaHam: D.tanHam || [] })], { type: 'application/json' }), 'jabjam-ham-veri.json');
+});
+$('rap').addEventListener('click', function () {
+  var txt = 'Rehberli 15 saniye raporu\n' + JSON.stringify(D.ozet), ta = $('out'); ta.value = txt; ta.style.display = 'block';
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast('Kopyalandı. Sohbete yapıştır.'); }).catch(function () { ta.select(); toast('Aşağıdaki metni elle kopyala.'); });
+  else { ta.select(); toast('Aşağıdaki metni elle kopyala.'); }
+});
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && ac) { try { ac.resume(); } catch (e) {} } });
+requestAnimationFrame(kare);
+</script>
+</body>
+</html>
