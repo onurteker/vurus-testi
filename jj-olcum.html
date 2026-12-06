@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>JabJam · ölçüm</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0e17;color:#fff;font:17px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+main{max-width:520px;margin:0 auto;padding:18px 18px 40px}
+h1{font-size:26px;margin:6px 0 2px;letter-spacing:.5px}
+h2{font-size:19px;margin:22px 0 6px;color:#ffd23a}
+p{margin:6px 0;color:#c9cfdd}
+button{font:inherit;font-weight:700;color:#0b0e17;background:#ffd23a;border:0;border-radius:12px;padding:14px 16px;min-height:52px;margin:6px 6px 6px 0}
+button.ik{background:#232a3d;color:#fff}
+button:disabled{opacity:.4}
+pre{white-space:pre-wrap;word-break:break-word;background:#141a29;border-radius:10px;padding:10px;font-size:13px;color:#aeb6c9;margin:8px 0}
+.kutu{background:#141a29;border-radius:12px;padding:12px;margin:8px 0}
+#sahne{position:fixed;inset:0;display:none;background:#0b0e17;touch-action:none;user-select:none;-webkit-user-select:none}
+#sahne.acik{display:block}
+#orta{position:absolute;left:0;right:0;top:5%;text-align:center;font-weight:800;font-size:22px;pointer-events:none}
+#alt{position:absolute;left:0;right:0;bottom:4%;text-align:center;color:#8e97ad;font-size:15px;pointer-events:none}
+.yari{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:800;pointer-events:none}
+#yL{left:0;border-right:1px solid #232a3d}#yR{right:0}
+.yari small{position:absolute;top:66%;font-size:20px;color:#8e97ad}
+.yari.ok{background:#12351f}.yari.no{background:#3b1418}
+#daire{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;border-radius:50%;border:6px solid #ffd23a;display:none;pointer-events:none}
+#daire.vur{background:#ffd23a}
+label{display:inline-flex;align-items:center;gap:10px;min-height:48px}
+</style>
+</head>
+<body>
+<main>
+<h1>JabJam · ölçüm</h1>
+<p>Üç kısa deneme. Bittiğinde en alttaki <b>Raporu kopyala</b> düğmesine bas ve bana yapıştır. Hiçbir veri bir yere gönderilmez.</p>
+
+<h2>1 · Ses gecikmesi</h2>
+<p>Tık sesini dinle. İlk 4 tıkı bekle, sonraki 16 tıkın her birinde daireye dokun. Ekrana değil sese odaklan. Önce telefonun hoparlörüyle, sonra Bluetooth hoparlör ya da kulaklıkla yap.</p>
+<button data-tap="hoparlör">Hoparlörle ölç</button>
+<button data-tap="bluetooth">Bluetooth ile ölç</button>
+<button data-tap="kablolu" class="ik">Kablolu kulaklıkla ölç</button>
+<pre id="oTap">Henüz ölçülmedi.</pre>
+
+<h2>2 · Kaydırma hızı</h2>
+<p>Ekranın sol yarısı sol elin, sağ yarısı sağ elin. İki başparmağınla oyna. Büyük işaret hangi yarıda çıkarsa o yarıda yap: <b>●</b> dokun, ok yönünde kaydır. Her tıkta bir hareket. Altta sıradaki hareket yazar.</p>
+<button data-kay="667">Yavaş (dörtlük)</button>
+<button data-kay="333">Hızlı (sekizlik)</button>
+<pre id="oKay">Henüz ölçülmedi.</pre>
+
+<h2>3 · Titreşim</h2>
+<div class="kutu">
+<p>iPhone: aşağıdaki anahtara parmağınla dokun. Parmağında tık hissettin mi?</p>
+<label><input type="checkbox" switch id="anahtar" style="width:60px;height:34px"> anahtar</label><br>
+<button id="tit" class="ik">Android: titreşimi dene</button><br>
+<button data-his="evet" class="ik">Hissettim</button><button data-his="hayır" class="ik">Hissetmedim</button>
+<pre id="oHis">Cevap yok.</pre>
+</div>
+
+<h2>Rapor</h2>
+<button id="kopya">Raporu kopyala</button>
+<pre id="oRap"></pre>
+</main>
+
+<div id="sahne">
+  <div class="yari" id="yL"><span></span><small></small></div>
+  <div class="yari" id="yR"><span></span><small></small></div>
+  <div id="daire"></div>
+  <div id="orta"></div>
+  <div id="alt"></div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const R = {v: 'olcum-0.1.0', ua: navigator.userAgent, zaman: new Date().toISOString(), ekran: [innerWidth, innerHeight, devicePixelRatio], ses: null, dokunma: [], kaydirma: [], titresim: null};
+let AC = null;
+
+function sesAc() {
+  if (!AC) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // iPhone sessiz düğmesi
+    try { AC = new C({latencyHint: 'interactive'}); } catch (e) { AC = new C(); }
+  }
+  if (AC.state !== 'running') AC.resume();
+  return AC;
+}
+const ms = x => x == null || isNaN(x) ? null : Math.round(x * 1000);
+function sesBilgi() { return {hiz: AC.sampleRate, taban_ms: ms(AC.baseLatency), cikis_ms: ms(AC.outputLatency), oturum: navigator.audioSession ? navigator.audioSession.type : null}; }
+function tik(t, f) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.value = f; g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.06);
+}
+// Dokunma anı iki ölçüyle: ham = zamanlanan ana göre (çıkış gecikmesi dahil); duz = tarayıcının "şu an duyulan" tahminine göre
+function anlar(e) {
+  const simdi = performance.now(), geri = simdi - e.timeStamp, tp = geri > 0 && geri < 500 ? e.timeStamp : simdi;   // olay damgası güvenilmezse şimdiki an
+  const ham = AC.currentTime - (simdi - tp) / 1000;
+  let duz = null;
+  try { const s = AC.getOutputTimestamp(); if (s && s.performanceTime > 0) duz = s.contextTime + (tp - s.performanceTime) / 1000; } catch (x) {}
+  return {ham, duz};
+}
+const sirala = a => a.slice().sort((x, y) => x - y);
+function ortanca(a) { if (!a.length) return null; const s = sirala(a), n = s.length; return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+function ceyrek(a) { if (a.length < 4) return null; const s = sirala(a); return s[Math.floor(s.length * 0.75)] - s[Math.floor(s.length * 0.25)]; }
+const yuv = x => x == null ? null : Math.round(x);
+
+// Ortak sürücü: on adet vuruş zamanlar (25 ms'de bir bakar, 120 ms ileriyi yazar), bitince bit() çağrılır
+function kos(aralik, adet, herVurus, bit) {
+  const t0 = AC.currentTime + 0.5; let k = 0;
+  const iv = setInterval(() => {
+    while (k < adet && t0 + k * aralik < AC.currentTime + 0.12) { herVurus(k, t0 + k * aralik); k++; }
+    if (k >= adet && AC.currentTime > t0 + (adet - 1) * aralik + 0.6) { clearInterval(iv); bit(); }
+  }, 25);
+  return t0;
+}
+function sahne(acik) { $('sahne').classList.toggle('acik', acik); if (!acik) { $('sahne').onpointerdown = $('sahne').onpointermove = $('sahne').onpointerup = $('sahne').onpointercancel = null; } }
+
+/* ---------- 1. Ses gecikmesi ---------- */
+function tapTest(etiket) {
+  sesAc(); const ARA = 60 / 90, ON = 4, N = 16, ham = [], duz = [];
+  $('yL').style.display = $('yR').style.display = 'none'; $('daire').style.display = 'block'; $('alt').textContent = ''; sahne(true);
+  const t0 = kos(ARA, ON + N, (k, t) => { tik(t, k < ON ? 660 : 990); setTimeout(() => { $('orta').textContent = k < ON ? 'Dinle… ' + (ON - k) : 'Dokun ' + (k - ON + 1) + ' / ' + N; }, Math.max(0, (t - AC.currentTime) * 1000)); }, () => {
+    sahne(false);
+    const r = {etiket, n: ham.length, ham_ms: yuv(ortanca(ham)), duz_ms: yuv(ortanca(duz)), yayilim_ms: yuv(ceyrek(ham)), ses: sesBilgi(), ham: ham.map(yuv), duz: duz.map(yuv)};
+    R.dokunma.push(r); R.ses = sesBilgi();
+    $('oTap').textContent = R.dokunma.map(d => `${d.etiket}: ${d.n} dokunuş · tıka göre ortanca ${d.ham_ms} ms (yayılım ${d.yayilim_ms} ms) · tarayıcının tahminiyle düzeltilmiş ${d.duz_ms} ms · tarayıcının bildirdiği çıkış gecikmesi ${d.ses.cikis_ms} ms`).join('\n');
+    rapor();
+  });
+  $('sahne').onpointerdown = e => {
+    const a = anlar(e), k = Math.round((a.ham - t0) / ARA);
+    $('daire').classList.add('vur'); setTimeout(() => $('daire').classList.remove('vur'), 80);
+    if (k < ON || k >= ON + N) return;
+    ham.push((a.ham - (t0 + k * ARA)) * 1000);
+    if (a.duz != null) duz.push((a.duz - (t0 + Math.round((a.duz - t0) / ARA) * ARA)) * 1000);
+  };
+}
+
+/* ---------- 2. Kaydırma ---------- */
+const ESIK = 35;   // piksel; kaydırma bu mesafeyi aşınca sayılır, parmağın kalkması beklenmez
+const TUR = {dokun: '●', ic: null, dis: null, yukari: '↑', asagi: '↓'}, ADI = {dokun: 'dokun', ic: 'içe', dis: 'dışa', yukari: 'yukarı', asagi: 'aşağı'};
+const isaret = (yan, tur) => tur === 'ic' ? (yan === 'L' ? '→' : '←') : tur === 'dis' ? (yan === 'L' ? '←' : '→') : TUR[tur];
+function yon(dx, dy, yan) { return Math.abs(dx) > Math.abs(dy) ? ((dx > 0) === (yan === 'L') ? 'ic' : 'dis') : dy < 0 ? 'yukari' : 'asagi'; }
+function kayTest(araMs) {
+  sesAc(); const ARA = araMs / 1000, ON = 4, N = 24, turler = Object.keys(TUR), dizi = [], el = [];
+  let tohum = araMs * 7 + 1; const rnd = () => (tohum = (tohum * 16807) % 2147483647) / 2147483647;   // hep aynı sıra: denemeler karşılaştırılabilsin
+  for (let i = 0; i < N; i++) dizi.push({yan: rnd() < 0.5 ? 'L' : 'R', tur: turler[Math.floor(rnd() * turler.length)]});
+  $('yL').style.display = $('yR').style.display = 'flex'; $('daire').style.display = 'none'; sahne(true);
+  const goster = i => { for (const y of ['L', 'R']) { const d = dizi[i], b = $('y' + y); b.firstElementChild.textContent = d && d.yan === y ? isaret(y, d.tur) : ''; b.lastElementChild.textContent = d && d.yan === y ? ADI[d.tur] : ''; }
+    const s = dizi[i + 1]; $('alt').textContent = s ? 'sıradaki: ' + (s.yan === 'L' ? 'sol ' : 'sağ ') + ADI[s.tur] : ''; };
+  const t0 = kos(ARA, ON + N, (k, t) => { tik(t, k < ON ? 660 : 990); setTimeout(() => { $('orta').textContent = k < ON ? 'Hazırlan… ' + (ON - k) : ''; if (k >= ON - 1) goster(k - ON + 1); }, Math.max(0, (t - AC.currentTime + (k >= ON ? ARA * 0.3 : 0)) * 1000)); }, () => {   // sıradaki işaret, öncekinin tıkından az sonra çıkar
+    sahne(false);
+    const say = {dogru: 0, yanlis: 0, kacan: 0, belirsiz: el.filter(g => g.belirsiz).length}, tur = {}, gec = [], esik = [];
+    dizi.forEach((d, i) => { const T = t0 + (ON + i) * ARA, g = el.filter(g => Math.abs(g.t - T) <= ARA / 2).sort((a, b) => Math.abs(a.t - T) - Math.abs(b.t - T))[0], u = tur[d.tur] = tur[d.tur] || {n: 0, dogru: 0};
+      u.n++; if (!g) { say.kacan++; return; } if (g.yan === d.yan && g.tur === d.tur) { say.dogru++; u.dogru++; gec.push((g.t - T) * 1000); if (g.esik != null) esik.push(g.esik); } else say.yanlis++; });
+    const r = {aralik_ms: araMs, n: N, ...say, tur, zaman_ortanca_ms: yuv(ortanca(gec)), zaman_yayilim_ms: yuv(ceyrek(gec)), esige_ortanca_ms: yuv(ortanca(esik)), esik_px: ESIK,
+      ham: el.map(g => [yuv((g.t - t0) * 1000), g.yan, g.tur, g.esik == null ? null : yuv(g.esik), yuv(g.sure), yuv(g.yol)])};
+    R.kaydirma.push(r); R.ses = sesBilgi();
+    $('oKay').textContent = R.kaydirma.map(k => `${k.aralik_ms} ms aralık: ${k.dogru}/${k.n} doğru · ${k.yanlis} yanlış · ${k.kacan} kaçan · ${k.belirsiz} yarım kalan kaydırma · tıka göre ortanca ${k.zaman_ortanca_ms} ms · kaydırmanın sayılması ${k.esige_ortanca_ms} ms sürdü\n   ` + Object.keys(k.tur).map(t => ADI[t] + ' ' + k.tur[t].dogru + '/' + k.tur[t].n).join(' · ')).join('\n');
+    rapor();
+  });
+  const P = {};
+  const bitir = (e, g) => { delete P[e.pointerId]; if (!g.tur) { g.tur = 'dokun'; g.belirsiz = g.yol >= 12; } g.sure = e.timeStamp - g.p0; };
+  $('sahne').onpointerdown = e => { const a = anlar(e), g = {t: a.ham, p0: e.timeStamp, x: e.clientX, y: e.clientY, yan: e.clientX < innerWidth / 2 ? 'L' : 'R', tur: null, esik: null, yol: 0, sure: 0, belirsiz: false}; P[e.pointerId] = g; el.push(g); };
+  $('sahne').onpointermove = e => { const g = P[e.pointerId]; if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y, yol = Math.hypot(dx, dy); g.yol = Math.max(g.yol, yol);
+    if (!g.tur && yol >= ESIK) { g.tur = yon(dx, dy, g.yan); g.esik = e.timeStamp - g.p0; const b = $('y' + g.yan); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 120); } };
+  $('sahne').onpointerup = $('sahne').onpointercancel = e => { const g = P[e.pointerId]; if (!g) return; const tap = !g.tur; bitir(e, g); if (tap && !g.belirsiz) { const b = $('y' + g.yan); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 120); } };
+}
+
+/* ---------- 3. Titreşim, rapor ---------- */
+$('tit').onclick = () => { R.titresim = R.titresim || {}; R.titresim.vibrate = typeof navigator.vibrate === 'function' ? navigator.vibrate(40) : 'yok'; rapor(); };
+$('anahtar').onchange = () => { R.titresim = R.titresim || {}; R.titresim.anahtar = (R.titresim.anahtar || 0) + 1; rapor(); };
+function rapor() { $('oRap').textContent = JSON.stringify(R); return $('oRap').textContent; }
+document.querySelectorAll('[data-tap]').forEach(b => b.onclick = () => tapTest(b.dataset.tap));
+document.querySelectorAll('[data-kay]').forEach(b => b.onclick = () => kayTest(+b.dataset.kay));
+document.querySelectorAll('[data-his]').forEach(b => b.onclick = () => { R.titresim = R.titresim || {}; R.titresim.hissetti = b.dataset.his; $('oHis').textContent = 'Cevap: ' + b.dataset.his; rapor(); });
+$('kopya').onclick = async () => { const s = rapor(); try { await navigator.clipboard.writeText(s); $('kopya').textContent = 'Kopyalandı'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('oRap')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('kopya').textContent = 'Seçildi: elle kopyala'; } };
+window.__olcum = {R, ac: () => AC};   // test için
+rapor();
+</script>
+</body>
+</html>
