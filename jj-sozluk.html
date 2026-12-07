@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>JabJam · Ses sözlüğü v0.1</title>
+<style>
+:root{--bg:#12141b;--pn:#1c2030;--pn2:#262b3e;--tx:#f3efe6;--mut:#a9adbd;--red:#e0262f;--on:#3d8bff;--ar:#ff6a3d;--ok:#2fbf71}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(12px,env(safe-area-inset-top)) 14px 40px;max-width:640px;margin:0 auto;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+h1{font-size:22px;letter-spacing:.5px}h1 b{color:var(--red)}
+.ver{font-size:13px;color:var(--mut)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:22px 0 8px}
+.kural{background:var(--pn);border-left:4px solid var(--red);padding:10px 12px;border-radius:8px;font-size:15px}
+.kural p+p{margin-top:4px}
+.kural em{font-style:normal;font-weight:700;color:#fff}
+.seg{display:flex;background:var(--pn);border-radius:10px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--mut);font:600 15px system-ui;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pn2);color:#fff;box-shadow:inset 0 -2px 0 var(--red)}
+.grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:stretch}
+.grid .h{font-size:13px;color:var(--mut);text-align:center;padding:2px 0}
+.grid .r{font-size:13px;color:var(--mut);display:flex;align-items:center;padding-right:4px}
+.hb{min-height:64px;border:0;border-radius:10px;background:var(--pn);color:var(--tx);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-bottom:3px solid var(--c);touch-action:manipulation;transition:transform .08s}
+.hb:active,.hb.on{transform:scale(.95);background:var(--pn2)}
+.hb .s{font:800 24px system-ui;letter-spacing:1px}
+.hb .k{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:4px}
+.hb svg{width:22px;height:14px;stroke:var(--c);fill:none;stroke-width:2.4;stroke-linecap:round}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.wb{min-height:54px;border:0;border-radius:10px;background:var(--pn);color:var(--tx);cursor:pointer;font:800 18px system-ui;letter-spacing:1px;touch-action:manipulation}
+.wb small{display:block;font:500 12px system-ui;color:var(--mut);letter-spacing:0}
+.wb:active,.wb.on{background:var(--pn2)}
+.demo{display:flex;flex-direction:column;gap:6px}
+.lamp{display:flex;gap:6px;margin-top:6px}
+.lamp div{flex:1;text-align:center;font-size:13px;padding:8px 4px;border-radius:8px;background:var(--pn);color:var(--mut)}
+.lamp div.on{background:var(--red);color:#fff}
+.test{background:var(--pn);border-radius:10px;padding:12px}
+.test .top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.big{min-height:48px;padding:0 18px;border:0;border-radius:10px;background:var(--red);color:#fff;font:800 16px system-ui;cursor:pointer}
+.ghost{min-height:44px;padding:0 12px;border:1px solid #3a4058;border-radius:10px;background:transparent;color:var(--tx);font:600 14px system-ui;cursor:pointer}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.ans button{min-height:46px;border:0;border-radius:8px;background:var(--pn2);color:var(--tx);font:600 14px system-ui;cursor:pointer;border-left:3px solid var(--c)}
+.ans button:disabled{opacity:.45}
+#fb{min-height:44px;margin-top:10px;font-size:15px}
+#fb .y{color:var(--ok);font-weight:700}#fb .n{color:#ff6b6b;font-weight:700}
+#skor{font-size:14px;color:var(--mut);margin-top:6px}
+label.ck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);min-height:44px}
+label.ck input{width:20px;height:20px}
+.not{font-size:13px;color:var(--mut);margin-top:24px}
+#durum{font-size:13px;color:var(--mut);margin:-4px 0 8px}
+@media (prefers-reduced-motion:reduce){.hb{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>JabJam · <b>Ses sözlüğü</b></h1><span class="ver">v0.1 · 8 Aralık 2026</span></header>
+<p id="durum">Ses ilk dokunuşta açılır. Telefonun sessiz düğmesi açıksa da çalmalı; çalmazsa kapat.</p>
+
+<div class="kural">
+  <p><em>Saldırırken şarkı söylersin, savunurken davul çalarsın.</em></p>
+  <p>Ünsüz yumruğun yolu: <em>t</em> düz · <em>l</em> kroşe (perde kıvrılır) · <em>y</em> aparkat (perde yükselir).</p>
+  <p>Ünlü el: <em>ön el ince</em> · <em>arka el kalın</em>. Sonda <em>m</em> = mide (bir oktav pes).</p>
+</div>
+
+<h2>Ağız</h2>
+<div class="seg" role="group" aria-label="Ağız seçimi">
+  <button data-ag="sen" aria-pressed="true">Senin ağzın</button>
+  <button data-ag="yab" aria-pressed="false">Yabancı ağız (rakip)</button>
+</div>
+
+<h2>Saldırı · şarkı</h2>
+<div class="grid" id="saldiri"></div>
+
+<h2>Savunma · davul</h2>
+<div class="row" id="savunma"></div>
+
+<h2>Kelimeler · kombolar</h2>
+<div class="row" id="kelime"></div>
+
+<h2>Bir alışveriş · üç ölçü</h2>
+<div class="demo">
+  <div class="row" id="demolar"></div>
+  <div class="lamp"><div id="l1">1 · rakip söyler</div><div id="l2">2 · rakip atar, sen savunursun</div><div id="l3">3 · sen vurursun</div></div>
+</div>
+
+<h2>Kulak testi</h2>
+<div class="test">
+  <div class="top">
+    <button class="big" id="cal">Çal</button>
+    <button class="ghost" id="tekrar" disabled>Tekrar dinle</button>
+    <button class="ghost" id="kopya">Sonucu kopyala</button>
+  </div>
+  <label class="ck"><input type="checkbox" id="muzik"> Müziğin altında çal</label>
+  <div class="seg" role="group" aria-label="Testteki ağız" id="tag">
+    <button data-t="sen" aria-pressed="true">Senin ağzın</button>
+    <button data-t="yab" aria-pressed="false">Yabancı</button>
+    <button data-t="mix" aria-pressed="false">Karışık</button>
+  </div>
+  <div class="ans" id="ans"></div>
+  <div id="fb">Çal'a bas, duyduğun hamleyi seç.</div>
+  <div id="skor"></div>
+</div>
+
+<p class="not">Ses denemesi: bütün sesler tarayıcıda üretilir, kayıt yok. Sağlak duruş; ön el sol. Ses, vurulan elin yanından gelir.</p>
+
+<script>
+'use strict';
+const VER = '0.1';
+// ---- Dil ----
+const MOVES = [
+  {n:1, ad:'Direkt', el:0, yol:'t', g:0}, {n:2, ad:'Direkt', el:1, yol:'t', g:0},
+  {n:3, ad:'Kroşe', el:0, yol:'l', g:0}, {n:4, ad:'Kroşe', el:1, yol:'l', g:0},
+  {n:5, ad:'Aparkat', el:0, yol:'y', g:0}, {n:6, ad:'Aparkat', el:1, yol:'y', g:0},
+  {n:7, ad:'Mide direkt', el:0, yol:'t', g:1}, {n:8, ad:'Mide direkt', el:1, yol:'t', g:1},
+  {n:9, ad:'Mide aparkat', el:0, yol:'y', g:1}, {n:10, ad:'Mide aparkat', el:1, yol:'y', g:1},
+];
+const MV = n => MOVES[n - 1];
+// trim: hamle başına dB düzeltmesi, olc.js ile dört akorda ölçüldü (hedef −21 dB RMS); ses değişirse yeniden ölç.
+// Ağız: anlam katmanı (yol, el, -m, perde eğrisi) sabit; yalnız yüzey değişir.
+const AGIZ = {
+  sen: {c:{t:'t', l:'l', y:'y'}, v:['i', 'a'], oct:0, w2:'square', det:7, grit:false, vib:5.5, bright:1, g:1, inst:'pluck',
+    trim:[-0.4, -0.3, 0.5, -0.4, 0.9, 0.9, 1.1, 4.5, -2.5, 1.5]},
+  yab: {c:{t:'d', l:'l', y:'y'}, v:['e', 'o'], oct:-5, w2:'sawtooth', det:14, grit:true, vib:6.8, bright:0.9, g:1.15, inst:'mute',
+    trim:[-1.4, -1.4, -0.5, -0.6, -4.1, -3.2, 1.3, 6.9, 2.8, 3.1]},
+};
+const syl = (m, ag) => AGIZ[ag].c[m.yol] + AGIZ[ag].v[m.el] + (m.g ? 'm' : '');
+const UP = s => s.toLocaleUpperCase('tr');
+// Savunma (memory: savunma-eslemesi): 1 → sağa slip, 2 → sola slip, kroşe → eğil, aparkat → geldiği yandan blok
+const DEF = {
+  sl: {ad:'Sola slip', s:'ts', pan:-0.75, f:'hat'}, sr: {ad:'Sağa slip', s:'ts', pan:0.75, f:'hat'},
+  eg: {ad:'Eğil', s:'bum', pan:0, f:'kick'}, bl: {ad:'Blok', s:'pak', pan:0, f:'snare'},
+};
+const DEFOF = n => ({1:['sr', 0], 2:['sl', 0], 3:['eg', 0], 4:['eg', 0], 5:['bl', 0.6], 6:['bl', -0.6]})[n] || ['bl', 0];
+const WORDS = [[1, 2], [1, 1, 2], [1, 2, 3], [2, 3, 2], [1, 2, 5, 2]];
+
+// ---- Müzik ----
+const BPM = 100, BEAT = 60 / BPM, BAR = 4 * BEAT;
+const CHORDS = [{r:60, q:'m', ad:'Cm'}, {r:56, q:'M', ad:'Ab'}, {r:63, q:'M', ad:'Eb'}, {r:58, q:'M', ad:'Bb'}];
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+const tones = ch => { const pcs = [0, ch.q === 'm' ? 3 : 4, 7].map(i => (ch.r + i) % 12), o = []; for (let m = 50; m <= 77; m++) if (pcs.includes(m % 12)) o.push(m); return o; };
+// Perde: arka el akordun alt yarısında, ön el üst yarısında; yol (direkt < kroşe < aparkat) içinde yükselir.
+// Aynı hamle kelimede tekrarlanırsa bir akor sesi yukarı (aynı hece aynen tekrar çalmaz).
+const DEG = {2:1, 4:2, 6:3, 1:4, 3:5, 5:6};
+const pitchOf = (n, ch, rep = 0) => { const m = MV(n), T = tones(ch), base = m.g ? n - 6 : n; return T[Math.min(T.length - 1, DEG[base] + rep)] - (m.g ? 12 : 0); };
+
+// ---- Ses motoru ----
+let E = null;
+const tanhCurve = () => { const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(1.6 * x) / Math.tanh(1.6); } return c; };
+const gritCurve = () => { const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(2 * x) * 0.85; } return c; };
+function setup(ctx) {
+  const out = ctx.createGain(); out.gain.value = 0.8;
+  const sh = ctx.createWaveShaper(); sh.curve = tanhCurve(); out.connect(sh); sh.connect(ctx.destination);
+  const len = Math.floor(ctx.sampleRate * 1.8), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / ctx.sampleRate * 3.4) * (i < 400 ? i / 400 : 1); }
+  const rev = ctx.createConvolver(); rev.buffer = ir; const rg = ctx.createGain(); rg.gain.value = 0.2; rev.connect(rg); rg.connect(out);
+  const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  return {ctx, out, rev, noise, grit: gritCurve()};
+}
+function bus(E, pan, send) {
+  const p = E.ctx.createStereoPanner(); p.pan.value = pan; p.connect(E.out);
+  if (send) { const s = E.ctx.createGain(); s.gain.value = send; p.connect(s); s.connect(E.rev); }
+  return p;
+}
+function nz(E, t, dur, type, f, q, g, dest, att = 0.001) {
+  const c = E.ctx, s = c.createBufferSource(), bf = c.createBiquadFilter(), a = c.createGain();
+  s.buffer = E.noise; bf.type = type; bf.frequency.value = f; bf.Q.value = q;
+  a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + att); a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(bf); bf.connect(a); a.connect(dest); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+}
+const FORM = {a:[750, 1150, 2600], e:[500, 1750, 2550], i:[290, 2250, 3000], o:[480, 850, 2450]};
+const BW = [90, 110, 170], FG = [12, 10, 7]; // tepe kazancı, dB
+const ONSET = {l:[380, 950, 2650], y:[250, 2400, 3150]}, NAS = [260, 1100, 2300];
+// Bir hece: ünsüz + ünlü (+m). Perde eğrisi yolu çizer: direkt düz, kroşe aşağı kıvrılıp oturur, aparkat aşağıdan yükselir.
+function sing(E, t, n, midi, ag, dur, vel = 1, pan) {
+  const A = AGIZ[ag], m = MV(n), c = A.c[m.yol], F = FORM[A.v[m.el]], ctx = E.ctx;
+  if (pan === undefined) pan = m.el ? 0.35 : -0.35;
+  const f = mtof(midi + A.oct), t0 = t - (c === 'l' ? 0.012 : c === 'y' ? 0.018 : 0), end = t + dur + 0.3;
+  const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), src = ctx.createGain();
+  o1.type = 'sawtooth'; o2.type = A.w2; o2.detune.value = A.det; src.gain.value = 0.5; o1.connect(src); o2.connect(src);
+  const S = st => f * 2 ** (st / 12);
+  for (const p of [o1.frequency, o2.frequency]) {
+    if (m.yol === 't') { p.setValueAtTime(S(c === 'd' ? -2 : -1), t0); p.exponentialRampToValueAtTime(f, t0 + 0.03); }
+    else if (m.yol === 'l') { p.setValueAtTime(S(-2.5), t0); p.exponentialRampToValueAtTime(S(-4), t0 + 0.035); p.exponentialRampToValueAtTime(f, t0 + 0.13); }
+    else { p.setValueAtTime(S(-8), t0); p.linearRampToValueAtTime(S(0.4), t0 + 0.13); p.linearRampToValueAtTime(f, t0 + 0.17); }
+  }
+  if (dur > 0.3) { const lf = ctx.createOscillator(), lg = ctx.createGain(); lf.frequency.value = A.vib; lg.gain.value = 0; lg.gain.setValueAtTime(0, t0 + 0.15); lg.gain.linearRampToValueAtTime(f * 0.016, t + dur); lf.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency); lf.start(t0); lf.stop(end); }
+  let s1 = src;
+  if (A.grit) { const ws = ctx.createWaveShaper(); ws.curve = E.grit; src.connect(ws); s1 = ws; }
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200 * A.bright; lp.Q.value = 0.7; s1.connect(lp);
+  const env = ctx.createGain(), dest = bus(E, pan, 0.55);
+  const tm = t + Math.min(0.12, dur * 0.55), on = ONSET[c], gl = c === 'l' ? 0.06 : 0.085;
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 110; let node = lp;
+  F.forEach((fr, i) => {
+    const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.Q.value = fr / BW[i]; pk.gain.value = FG[i];
+    if (on) { pk.frequency.setValueAtTime(on[i], t0); pk.frequency.exponentialRampToValueAtTime(fr, t0 + gl); } else pk.frequency.value = fr;
+    if (m.g) { pk.frequency.setValueAtTime(fr, tm); pk.frequency.exponentialRampToValueAtTime(NAS[i], tm + 0.04); if (i) { pk.gain.setValueAtTime(FG[i], tm); pk.gain.linearRampToValueAtTime(-12, tm + 0.04); } }
+    node.connect(pk); node = pk;
+  });
+  node.connect(hp); hp.connect(env);
+  const a = 0.16 * vel * A.g * 10 ** (A.trim[n - 1] / 20), tv = c === 't' ? t0 + 0.016 : t0, at = {t:0.006, d:0.006, l:0.028, y:0.035}[c];
+  env.gain.value = 0; env.gain.setValueAtTime(0.0001, tv); env.gain.exponentialRampToValueAtTime(a, tv + at); // ilk olaydan önce kazanç 1 kalmasın env.gain.setTargetAtTime(a * 0.72, tv + at + 0.03, 0.08);
+  if (m.g) env.gain.setTargetAtTime(a * 0.45, tm, 0.03);
+  env.gain.setTargetAtTime(0.0001, t + dur, 0.05);
+  env.connect(dest);
+  if (c === 't') { nz(E, t0, 0.025, 'highpass', 3500, 0.7, 0.06 * vel, dest); nz(E, t0 + 0.006, 0.025, 'bandpass', F[1], 2, 0.025 * vel, dest); }
+  else if (c === 'd') nz(E, t0, 0.014, 'bandpass', 3000, 1, 0.035 * vel, dest);
+  o1.start(t0); o2.start(t0); o1.stop(end); o2.stop(end);
+  inst(E, t, midi + A.oct, dur, 0.07 * vel, pan, A.inst);
+}
+// Heceyi destekleyen çalgı: senin ağzında parlak tel, yabancıda boğuk synth.
+function inst(E, t, midi, dur, g, pan, kind) {
+  const c = E.ctx, f = mtof(midi), o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), a = c.createGain(), d = bus(E, pan, 0.4);
+  o.type = kind === 'pluck' ? 'triangle' : 'square'; o2.type = 'sawtooth'; o.frequency.value = f; o2.frequency.value = f; o2.detune.value = -6;
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(kind === 'pluck' ? 3200 : 1400, t); lp.frequency.exponentialRampToValueAtTime(kind === 'pluck' ? 700 : 500, t + 0.25);
+  const L = Math.max(0.25, dur); a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + 0.004); a.gain.exponentialRampToValueAtTime(g * 0.3, t + 0.12); a.gain.setTargetAtTime(0.0001, t + L, 0.06);
+  const mx = c.createGain(); mx.gain.value = 0.5; o.connect(mx); o2.connect(mx); mx.connect(lp); lp.connect(a); a.connect(d);
+  o.start(t); o2.start(t); o.stop(t + L + 0.4); o2.stop(t + L + 0.4);
+}
+function kick(E, t, g = 1, pan = 0) {
+  const c = E.ctx, o = c.createOscillator(), a = c.createGain(), d = bus(E, pan, 0.05);
+  o.type = 'sine'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.09);
+  a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(0.9 * g, t + 0.003); a.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+  o.connect(a); a.connect(d); o.start(t); o.stop(t + 0.4);
+  nz(E, t, 0.008, 'lowpass', 3000, 0.7, 0.25 * g, d);
+}
+function snare(E, t, g = 1, pan = 0) {
+  const c = E.ctx, o = c.createOscillator(), a = c.createGain(), d = bus(E, pan, 0.3);
+  o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(180, t + 0.05);
+  a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(0.35 * g, t + 0.002); a.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+  o.connect(a); a.connect(d); o.start(t); o.stop(t + 0.12);
+  nz(E, t, 0.16, 'bandpass', 2000, 0.6, 0.55 * g, d);
+  nz(E, t, 0.05, 'highpass', 6000, 0.7, 0.2 * g, d);
+}
+function hat(E, t, g = 1, pan = 0, len = 0.06) { nz(E, t, len, 'highpass', 7500, 0.8, 0.3 * g, bus(E, pan, 0.1)); }
+function defend(E, t, k, g = 1, pan) { const D = DEF[k], p = pan === undefined ? D.pan : pan; if (D.f === 'hat') hat(E, t, 1.6 * g, p, 0.11); else if (D.f === 'kick') kick(E, t, 1.1 * g, p); else snare(E, t, 1.1 * g, p); }
+function bass(E, t, midi, dur, g = 1) {
+  const c = E.ctx, f = mtof(midi), o = c.createOscillator(), s = c.createOscillator(), lp = c.createBiquadFilter(), a = c.createGain();
+  o.type = 'sawtooth'; s.type = 'sine'; o.frequency.value = f; s.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 420;
+  a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(0.22 * g, t + 0.01); a.gain.setTargetAtTime(0.0001, t + dur, 0.05);
+  o.connect(lp); s.connect(lp); lp.connect(a); a.connect(E.out); o.start(t); s.start(t); o.stop(t + dur + 0.3); s.stop(t + dur + 0.3);
+}
+function pad(E, t, ch, dur, g = 1) {
+  const c = E.ctx, lp = c.createBiquadFilter(), a = c.createGain(), d = bus(E, 0, 0.6);
+  lp.type = 'lowpass'; lp.frequency.value = 1300; a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(0.035 * g, t + 0.15); a.gain.setTargetAtTime(0.0001, t + dur - 0.1, 0.1);
+  lp.connect(a); a.connect(d);
+  [0, ch.q === 'm' ? 3 : 4, 7].forEach((i, k) => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(ch.r - 12 + i); o.detune.value = (k - 1) * 6; o.connect(lp); o.start(t); o.stop(t + dur + 0.5); });
+}
+// Bir ölçü eşlik (boom-bap, 100 BPM). drums:false → davul susar, savunman davul olur.
+function groove(E, t, ch, drums = true, G = 0.14) {
+  pad(E, t, ch, BAR, G * 1.5);
+  bass(E, t, ch.r - 24, BEAT * 1.4, G); bass(E, t + BEAT * 1.5, ch.r - 24, BEAT * 0.4, G); bass(E, t + BEAT * 2.5, ch.r - 24, BEAT * 1.2, G);
+  if (!drums) return;
+  for (const b of [0, 1.5, 2.5]) kick(E, t + b * BEAT, 0.7 * G);
+  for (const b of [1, 3]) snare(E, t + b * BEAT, 0.55 * G);
+  for (let i = 0; i < 8; i++) hat(E, t + i * BEAT / 2, (i % 2 ? 0.35 : 0.6) * G);
+}
+// Kelime: heceler sekizliklere oturur, son hece uzar.
+function word(E, t, w, ch, ag, vel = 1) {
+  const seen = {};
+  w.forEach((n, i) => { const rep = seen[n] = (seen[n] === undefined ? 0 : seen[n] + 1), last = i === w.length - 1; sing(E, t + i * BEAT / 2, n, pitchOf(n, ch, rep), ag, last ? BEAT * 0.9 : BEAT * 0.42, last ? 1.05 : 0.95); });
+}
+
+// ---- Arayüz ----
+let ag = 'sen';
+const $ = id => document.getElementById(id);
+const PATH = {t:'M3 7H19M15 3L19 7L15 11', l:'M3 12C6 1 16 1 19 8M15 7L19 8L19 4', y:'M4 13C8 12 12 8 18 2M14 2H18V6'};
+const glyph = y => `<svg viewBox="0 0 22 14" aria-hidden="true"><path d="${PATH[y]}"/></svg>`;
+async function sesAc() {
+  if (!E) {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    E = setup(new (window.AudioContext || window.webkitAudioContext)());
+  }
+  if (E.ctx.state !== 'running') await E.ctx.resume();
+  $('durum').textContent = 'Ses açık. Kulaklık ya da hoparlör: hece, vurulan elin yanından gelir.';
+  return E.ctx.currentTime + 0.04;
+}
+const flash = el => { el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 160); };
+function draw() {
+  const g = $('saldiri');
+  g.innerHTML = '<div></div><div class="h">Ön el (sol) · ince</div><div class="h">Arka el (sağ) · kalın</div>';
+  for (let r = 0; r < 5; r++) {
+    const a = MV(r * 2 + 1), b = MV(r * 2 + 2);
+    g.insertAdjacentHTML('beforeend', `<div class="r">${a.ad}</div>` + [a, b].map(m => `<button class="hb" style="--c:var(${m.el ? '--ar' : '--on'})" data-n="${m.n}" aria-label="${m.n}, ${m.el ? 'arka el' : 'ön el'} ${m.ad}, hece ${syl(m, ag)}"><span class="s">${UP(syl(m, ag))}</span><span class="k">${glyph(m.yol)}${m.n}</span></button>`).join(''));
+  }
+  $('kelime').innerHTML = WORDS.map((w, i) => `<button class="wb" data-w="${i}">${UP(w.map(n => syl(MV(n), ag)).join(''))}<small>${w.join('-')}</small></button>`).join('');
+  $('demolar').innerHTML = [2, 4].map(i => `<button class="wb" data-d="${i}">${UP(WORDS[i].map(n => syl(MV(n), 'yab')).join(''))} → savun → ${UP(WORDS[i].map(n => syl(MV(n), 'sen')).join(''))}<small>${WORDS[i].join('-')}</small></button>`).join('');
+}
+$('savunma').innerHTML = Object.entries(DEF).map(([k, d]) => `<button class="wb" data-def="${k}">${UP(d.s)}${d.f === 'hat' ? (d.pan < 0 ? ' ←' : ' →') : ''}<small>${d.ad}</small></button>`).join('');
+document.querySelectorAll('.seg button[data-ag]').forEach(b => b.onclick = () => { ag = b.dataset.ag; document.querySelectorAll('.seg button[data-ag]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+$('saldiri').addEventListener('pointerdown', async e => { const b = e.target.closest('.hb'); if (!b) return; flash(b); const t = await sesAc(), n = +b.dataset.n; sing(E, t, n, pitchOf(n, CHORDS[0]), ag, 0.42); });
+$('savunma').addEventListener('pointerdown', async e => { const b = e.target.closest('.wb'); if (!b) return; flash(b); const t = await sesAc(); defend(E, t, b.dataset.def); });
+let wi = 0;
+$('kelime').addEventListener('click', async e => { const b = e.target.closest('.wb'); if (!b) return; flash(b); const t = await sesAc() + 0.06, ch = CHORDS[wi++ % 4]; groove(E, t, ch); word(E, t, WORDS[+b.dataset.w], ch, ag); });
+let demoT = [];
+$('demolar').addEventListener('click', async e => {
+  const b = e.target.closest('.wb'); if (!b) return;
+  const t = await sesAc() + 0.08, w = WORDS[+b.dataset.d];
+  groove(E, t, CHORDS[0]); word(E, t, w, CHORDS[0], 'yab');
+  groove(E, t + BAR, CHORDS[1], false); w.forEach((n, i) => { const [k, p] = DEFOF(n); defend(E, t + BAR + i * BEAT / 2, k, 1, p || undefined); });
+  for (let i = 0; i < 8; i++) hat(E, t + BAR + i * BEAT / 2, 0.15);
+  groove(E, t + 2 * BAR, CHORDS[2]); word(E, t + 2 * BAR, w, CHORDS[2], 'sen');
+  demoT.forEach(clearTimeout); const now = E.ctx.currentTime, L = ['l1', 'l2', 'l3'];
+  demoT = [0, 1, 2, 3].map(k => setTimeout(() => L.forEach((id, j) => $(id).classList.toggle('on', j === k)), (t - now + k * BAR) * 1000));
+});
+// ---- Kulak testi ----
+let tAg = 'sen', cur = null, say = 0, dog = 0, kar = {};
+$('ans').innerHTML = MOVES.map(m => `<button data-n="${m.n}" style="--c:var(${m.el ? '--ar' : '--on'})" disabled>${m.n} · ${m.el ? 'arka' : 'ön'} el ${m.ad.toLocaleLowerCase('tr')}</button>`).join('');
+document.querySelectorAll('#tag button').forEach(b => b.onclick = () => { tAg = b.dataset.t; document.querySelectorAll('#tag button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+async function playCur() {
+  const t = await sesAc() + 0.06;
+  if ($('muzik').checked) { groove(E, t, cur.ch); sing(E, t + BEAT * 0.5, cur.n, pitchOf(cur.n, cur.ch), cur.ag, 0.42); }
+  else sing(E, t, cur.n, pitchOf(cur.n, cur.ch), cur.ag, 0.42);
+}
+$('cal').onclick = async () => {
+  cur = {n: 1 + Math.floor(Math.random() * 10), ch: CHORDS[Math.floor(Math.random() * 4)], ag: tAg === 'mix' ? (Math.random() < 0.5 ? 'sen' : 'yab') : tAg, cevap: false};
+  document.querySelectorAll('#ans button').forEach(b => b.disabled = false); $('tekrar').disabled = false;
+  $('fb').textContent = 'Hangi hamle?'; await playCur();
+};
+$('tekrar').onclick = () => cur && playCur();
+$('ans').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !cur || cur.cevap) return;
+  cur.cevap = true; say++; const n = +b.dataset.n, m = MV(cur.n), s = UP(syl(m, cur.ag));
+  if (n === cur.n) { dog++; $('fb').innerHTML = `<span class="y">Doğru.</span> ${s} = ${m.n} · ${m.ad.toLocaleLowerCase('tr')}`; }
+  else { const k = `${syl(m, cur.ag)}→${n}`; kar[k] = (kar[k] || 0) + 1; $('fb').innerHTML = `<span class="n">Değil.</span> Çalan ${s} = ${m.n} · ${m.el ? 'arka' : 'ön'} el ${m.ad.toLocaleLowerCase('tr')}. Sen ${n} dedin.`; }
+  document.querySelectorAll('#ans button').forEach(x => x.disabled = true);
+  $('skor').textContent = `${dog} / ${say} doğru` + (Object.keys(kar).length ? ' · karışanlar: ' + Object.entries(kar).map(([k, v]) => `${k} ×${v}`).join(', ') : '');
+});
+$('kopya').onclick = async () => {
+  const txt = `JabJam ses sözlüğü v${VER} kulak testi · ${$('muzik').checked ? 'müzik altında' : 'yalın'} · ${dog}/${say} · karışanlar: ${JSON.stringify(kar)} · ${navigator.userAgent}`;
+  try { await navigator.clipboard.writeText(txt); $('fb').textContent = 'Kopyalandı.'; } catch (e) { $('fb').textContent = txt; }
+};
+draw();
+window.__sz = {MOVES, AGIZ, CHORDS, WORDS, BEAT, BAR, setup, sing, defend, groove, word, pitchOf, syl, hat, kick, snare};
+</script>
+</body>
+</html>
